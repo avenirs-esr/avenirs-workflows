@@ -8,6 +8,9 @@ name: Build and publish Docker image
 #   - sha-<commit court>                     toujours, pour la traçabilité
 # Sur une pull request, l'image est construite pour valider le Dockerfile
 # mais n'est pas publiée.
+# Par défaut l'image est publiée pour linux/amd64 (serveurs, PC) et linux/arm64
+# (Mac Apple Silicon). Dans le Dockerfile, une étape de compilation en
+# `FROM --platform=$BUILDPLATFORM` évite de compiler une fois par architecture.
 
 on:
   workflow_call:
@@ -24,6 +27,10 @@ on:
         description: "Chemin du Dockerfile"
         type: string
         default: "Dockerfile"
+      platforms:
+        description: "Plateformes de l'image"
+        type: string
+        default: "linux/amd64,linux/arm64"
       push:
         description: "Publier l'image (forcé à false sur une pull request)"
         type: boolean
@@ -49,6 +56,9 @@ jobs:
           name="${{ inputs.image_name }}"
           [ -z "$name" ] && name="${{ github.event.repository.name }}"
           echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${name,,}" >> "$GITHUB_OUTPUT"
+
+      - name: 🧩 Set up QEMU
+        uses: docker/setup-qemu-action@v3
 
       - name: 🛠️ Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -76,6 +86,7 @@ jobs:
         with:
           context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
+          platforms: ${{ inputs.platforms }}
           push: ${{ inputs.push && github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
