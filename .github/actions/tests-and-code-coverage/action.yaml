@@ -55,16 +55,38 @@ runs:
 
       shell: bash
 
+    # avenirs-portfolio-common from GitHub Packages: on a pull request whose branch also exists
+    # in common, its <branch>-SNAPSHOT (published by the CI of common) instead of the latest release.
+    - name: Version of avenirs-portfolio-common
+      id: common
+      shell: bash
+      env:
+        HEAD_REF: ${{ github.head_ref }}
+        OWNER: ${{ github.repository_owner }}
+      run: |
+        args=""
+        if grep -q "<avenirs-common.version>" pom.xml && [ -n "$HEAD_REF" ] \
+           && git ls-remote --exit-code --heads "https://github.com/$OWNER/avenirs-portfolio-common.git" "$HEAD_REF" >/dev/null; then
+          slug=$(printf '%s' "$HEAD_REF" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g; s/--*/-/g; s/^-//; s/-$//')
+          args="-Davenirs-common.version=${slug}-SNAPSHOT"
+          echo "avenirs-portfolio-common: branch $HEAD_REF → ${slug}-SNAPSHOT"
+        fi
+        echo "args=$args" >> "$GITHUB_OUTPUT"
+
     - name: Build and run unit + integration tests
       if: inputs.run_integration_tests == 'true'
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
       run: |
-        ./mvnw clean compile javadoc:javadoc verify
+        ./mvnw clean compile javadoc:javadoc verify ${{ steps.common.outputs.args }}
       shell: bash
 
     - name: Build and run only unit tests
       if: inputs.run_integration_tests == 'false'
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
       run: |
-        ./mvnw clean compile javadoc:javadoc test jacoco:report
+        ./mvnw clean compile javadoc:javadoc test jacoco:report ${{ steps.common.outputs.args }}
       shell: bash
 
 
