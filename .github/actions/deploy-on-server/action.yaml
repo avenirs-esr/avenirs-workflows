@@ -11,9 +11,6 @@ inputs:
   srv_update_deployment_cmd:
     required: true
     description: "Command to update deployment (e.g., ./update-deployment.sh)"
-  jasypt_encryptor_password:
-    required: true
-    description: "Password for Jasypt encryption"
   java_version:
     required: true
     description: "Java version (e.g., 21.0.4-oracle)"
@@ -63,7 +60,6 @@ runs:
         JAVA_VERSION: ${{ inputs.java_version }}
         MAVEN_VERSION: ${{ inputs.maven_version }}
         NODE_VERSION: ${{ inputs.node_version }}
-        JASYPT: ${{ inputs.jasypt_encryptor_password }}
         CONF_DIR: ${{ inputs.conf_path }}
         CONF_FILE: ${{ inputs.conf_file }}
         RESOLVED_PAIRS: ${{ inputs.resolved_pairs }}
@@ -93,7 +89,6 @@ runs:
 
         # 3. Deployment
         cd "$SRV_BASE_PATH"
-        export JASYPT_ENCRYPTOR_PASSWORD="$JASYPT"
         "$SRV_UPDATE_DEPLOYMENT_CMD" || { echo "::error::Update deployment command failed"; exit 20; }
         "$SRV_DEPLOY_CMD" || { echo "::error::Deploy command failed"; exit 30; }
         echo "✅ Deployment finished."

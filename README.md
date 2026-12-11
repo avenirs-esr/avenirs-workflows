@@ -98,7 +98,6 @@ Les changements des workflows et de l'action `generate-comment` doivent être pu
 | `setup-google-java-format`     | Configure Google Java Format.                                                           |
 | `setup-node`                   | Installe et configure Node.js et exécute un npm ci.                                     |
 | `setup-openldap`               | Configure OpenLDAP.                                                                     |
-| `setup-postgres`               | Installe et configure PostgreSQL.                                                       |
 | `setup-trivy`                  | Installe Trivy pour les scans de sécurité.                                              |
 | `spring-boot-app`              | Actions liées au start et stop d'une application Spring Boot.                           |
 | `unit-tests-and-code-coverage` | Exécute les tests unitaires et génère la couverture de code.                            |

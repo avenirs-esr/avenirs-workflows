@@ -89,7 +89,6 @@ jobs:
           srv_base_path: ${{ secrets.SRV_BASE_PATH }}
           srv_deploy_cmd: ${{ secrets.SRV_DEPLOY_CMD }}
           srv_update_deployment_cmd: ${{ secrets.SRV_UPDATE_DEPLOYMENT_CMD }}
-          jasypt_encryptor_password: ${{ secrets.JASYPT_ENCRYPTOR_PASSWORD }}
           java_version: ${{ vars.JAVA_VERSION }}
           maven_version: ${{ vars.MAVEN_VERSION }}
           conf_path: ${{ vars.CONF_PATH }}
