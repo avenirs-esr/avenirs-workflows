@@ -50,15 +50,24 @@ try {
 
   let content = fs.readFileSync(confPath, "utf8");
   const missing = [];
+  // With an image tags file, a repository deployed as an image does not need a line in the
+  // conf file anymore (srv-dev pulls its image), and avenirs-portfolio-common is built into
+  // the images: their conf lines are updated when present, never required.
+  const imageMode = Boolean(process.env.IMAGE_TAGS_FILE);
+  const optional = (repo) => imageMode && (repo in IMAGE_TAG_VARS || repo === "avenirs-portfolio-common");
 
   for (const pair of pairs) {
     const [repo, tag] = pair.split("=").map((part) => part.trim());
     const keys = repo && tag ? keysOf(repo, content) : [];
-    if (keys.length === 0) missing.push(repo || pair);
+    if (keys.length === 0 && !optional(repo)) missing.push(repo || pair);
 
     for (const key of keys) {
       const line = new RegExp(`^([ \\t]*)${escapeRegex(key)}[ \\t]*=[^\\r\\n]*`, "m");
       if (!line.test(content)) {
+        if (optional(repo)) {
+          console.log(`ℹ️ ${key}: no line in the conf file, image tag only`);
+          continue;
+        }
         missing.push(key);
         continue;
       }
