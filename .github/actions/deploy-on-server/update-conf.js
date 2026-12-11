@@ -21,6 +21,8 @@ const IMAGE_TAG_VARS = {
   "avenirs-portfolio-statistics": ["AVENIRS_PORTFOLIO_STATISTICS_IMAGE_TAG"],
   "avenirs-portfolio-security": ["AVENIRS_PORTFOLIO_SECURITY_IMAGE_TAG"],
   "avenirs-cofolio-client": ["AVENIRS_COFOLIO_CLIENT_IMAGE_TAG", "AVENIRS_COFOLIO_BACKOFFICE_CLIENT_IMAGE_TAG"],
+  "avenirs-cas": ["AVENIRS_CAS_IMAGE_TAG"],
+  "avenirs-gateway": ["AVENIRS_GATEWAY_IMAGE_TAG"],
 };
 
 // Sets KEY=tag in a dotenv file (with or without "export"), appended when absent.
