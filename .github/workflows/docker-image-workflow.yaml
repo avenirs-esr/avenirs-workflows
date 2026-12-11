@@ -71,6 +71,23 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Maven settings for the Dockerfiles that download a library from GitHub Packages
+      # (avenirs-portfolio-common): server "github", token of the workflow (packages: read).
+      # Passed as a BuildKit secret (id maven_settings), unused by the other Dockerfiles.
+      - name: 🔑 Maven settings (BuildKit secret)
+        id: maven
+        shell: bash
+        env:
+          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          umask 077
+          file="$RUNNER_TEMP/maven-settings.xml"
+          cat > "$file" <<XML
+          <settings><servers><server><id>github</id><username>$ACTOR</username><password>$TOKEN</password></server></servers></settings>
+          XML
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
       - name: 🏷️ Tags
         id: meta
         uses: docker/metadata-action@v5
@@ -90,5 +107,7 @@ jobs:
           push: ${{ inputs.push && github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          secret-files: |
+            maven_settings=${{ steps.maven.outputs.file }}
           cache-from: type=gha,scope=${{ steps.name.outputs.image }}
           cache-to: type=gha,mode=max,scope=${{ steps.name.outputs.image }}
