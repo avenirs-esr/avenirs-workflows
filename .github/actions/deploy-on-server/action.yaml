@@ -12,11 +12,13 @@ inputs:
     required: true
     description: "Command to update deployment (e.g., ./update-deployment.sh)"
   java_version:
-    required: true
-    description: "Java version (e.g., 21.0.4-oracle)"
+    required: false
+    default: ""
+    description: "Deprecated: the services are Docker images, the server needs no JDK anymore. If set, this SDKMAN Java version is put on the PATH"
   maven_version:
-    required: true
-    description: "Maven version (e.g., 3.9.9)"
+    required: false
+    default: ""
+    description: "Deprecated, like java_version. If set, this SDKMAN Maven version is put on the PATH"
   node_version:
     required: false
     default: "26"
@@ -69,13 +71,22 @@ runs:
         RESOLVED_PAIRS: ${{ inputs.resolved_pairs }}
         IMAGE_TAGS_FILE: ${{ inputs.image_tags_file }}
       run: |
-        # 1. Toolchain: check that every tool is available before changing the server config
-        export SDKMAN_DIR="$HOME/.sdkman"
-        [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] || { echo "::error::SDKMAN not found in $SDKMAN_DIR"; exit 40; }
-        . "$SDKMAN_DIR/bin/sdkman-init.sh"
-        JAVA_HOME="$(sdk home java "$JAVA_VERSION")" && [ -d "$JAVA_HOME" ] || { echo "::error::Java $JAVA_VERSION is not installed"; exit 41; }
-        M2_HOME="$(sdk home maven "$MAVEN_VERSION")" && [ -d "$M2_HOME" ] || { echo "::error::Maven $MAVEN_VERSION is not installed"; exit 42; }
-        export JAVA_HOME M2_HOME PATH="$JAVA_HOME/bin:$M2_HOME/bin:$PATH"
+        # 1. Toolchain: check that every tool is available before changing the server config.
+        # The services are Docker images: only Docker and Node (npm run deploy) are needed.
+        command -v docker >/dev/null || { echo "::error::docker not found"; exit 46; }
+        if [ -n "$JAVA_VERSION$MAVEN_VERSION" ]; then
+          export SDKMAN_DIR="$HOME/.sdkman"
+          [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] || { echo "::error::SDKMAN not found in $SDKMAN_DIR"; exit 40; }
+          . "$SDKMAN_DIR/bin/sdkman-init.sh"
+          if [ -n "$JAVA_VERSION" ]; then
+            JAVA_HOME="$(sdk home java "$JAVA_VERSION")" && [ -d "$JAVA_HOME" ] || { echo "::error::Java $JAVA_VERSION is not installed"; exit 41; }
+            export JAVA_HOME PATH="$JAVA_HOME/bin:$PATH"
+          fi
+          if [ -n "$MAVEN_VERSION" ]; then
+            M2_HOME="$(sdk home maven "$MAVEN_VERSION")" && [ -d "$M2_HOME" ] || { echo "::error::Maven $MAVEN_VERSION is not installed"; exit 42; }
+            export M2_HOME PATH="$M2_HOME/bin:$PATH"
+          fi
+        fi
 
         export NVM_DIR="$HOME/.nvm"
         [ -s "$NVM_DIR/nvm.sh" ] || { echo "::error::nvm not found in $NVM_DIR"; exit 43; }
