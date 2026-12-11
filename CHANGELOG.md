@@ -15,6 +15,24 @@ Ce fichier suit tous les changements notables apportés à ce dépôt, selon le 
   `java_version` (défaut `25`), pour qu'un dépôt encore en Java 21 puisse rester en arrière
   en la passant explicitement.
 - Initialisation du dépôt avec structure pour `actions` et `workflows`.
+- `deploy-on-server` : nouvelle entrée `image_tags_file` (fichier dotenv relatif à
+  `srv_base_path`, par exemple `.secrets.env`). Si elle est renseignée, le tag de chaque dépôt
+  déployé y est écrit dans la variable lue par srv-dev (`AVENIRS_PORTFOLIO_API_IMAGE_TAG=<tag>`,
+  `AVENIRS_COFOLIO_CLIENT_IMAGE_TAG` et `AVENIRS_COFOLIO_BACKOFFICE_CLIENT_IMAGE_TAG` pour
+  `avenirs-cofolio-client`…), une fois le fichier de conf validé. `deploy-workflow` et
+  `manual-deploy-workflow` la lisent dans la variable `IMAGE_TAGS_FILE` ; vide, rien ne change.
+
+### 🗑️ Removed
+- Jasypt : les micro-services lisent leurs secrets en variables d'environnement.
+  - `JASYPT_ENCRYPTOR_PASSWORD` n'est plus passé aux tests (`common-backend-workflow`) ni au
+    déploiement (`deploy-on-server`, `deploy-workflow`, `manual-deploy-workflow`,
+    `qualif-deployment-workflow`).
+  - L'entrée `jasypt_encryptor_password` de l'action `deploy-on-server` est supprimée.
+  - Le secret `JASYPT_ENCRYPTOR_PASSWORD` de `manual-deploy-workflow` et
+    `qualif-deployment-workflow` devient facultatif et ignoré, le temps que les appelants
+    qui le passent explicitement le retirent.
+- Action `setup-postgres` supprimée : plus aucun dépôt ne l'utilise (elle déchiffrait avec
+  Jasypt le `init-db.sql` des services, qui n'existe plus).
 
 ---
 
