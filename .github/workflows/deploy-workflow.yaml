@@ -93,6 +93,7 @@ jobs:
           maven_version: ${{ vars.MAVEN_VERSION }}
           conf_path: ${{ vars.CONF_PATH }}
           conf_file: ${{ vars.CONF_FILE }}
+          image_tags_file: ${{ vars.IMAGE_TAGS_FILE }}
           resolved_pairs: ${{ needs.select-server.outputs.resolved_pairs }}
           tag_name: ${{ inputs.tag_name }}
 

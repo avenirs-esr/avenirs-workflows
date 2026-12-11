@@ -27,6 +27,10 @@ inputs:
   conf_file:
     required: false
     description: "Configuration file name. Required when resolved_pairs is set"
+  image_tags_file:
+    required: false
+    default: ""
+    description: "Optional dotenv file, relative to srv_base_path (e.g. .secrets.env), where the image tag of each resolved repository is written (AVENIRS_PORTFOLIO_API_IMAGE_TAG=<tag>...). Used when resolved_pairs is set"
   tag_name:
     required: false
     default: ""
@@ -63,6 +67,7 @@ runs:
         CONF_DIR: ${{ inputs.conf_path }}
         CONF_FILE: ${{ inputs.conf_file }}
         RESOLVED_PAIRS: ${{ inputs.resolved_pairs }}
+        IMAGE_TAGS_FILE: ${{ inputs.image_tags_file }}
       run: |
         # 1. Toolchain: check that every tool is available before changing the server config
         export SDKMAN_DIR="$HOME/.sdkman"

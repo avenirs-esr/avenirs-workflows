@@ -12,6 +12,35 @@ function keysOf(repo, content) {
   return [`services/avenirs-portfolio/${repo}`];
 }
 
+// Docker image of each repository (srv-dev pulls the images published on GHCR): variable
+// holding its tag in the image tags file. avenirs-cofolio-client publishes two images.
+const IMAGE_TAG_VARS = {
+  "avenirs-portfolio-api": ["AVENIRS_PORTFOLIO_API_IMAGE_TAG"],
+  "avenirs-portfolio-back-office": ["AVENIRS_PORTFOLIO_BACK_OFFICE_IMAGE_TAG"],
+  "avenirs-portfolio-interoperability": ["AVENIRS_PORTFOLIO_INTEROPERABILITY_IMAGE_TAG"],
+  "avenirs-portfolio-statistics": ["AVENIRS_PORTFOLIO_STATISTICS_IMAGE_TAG"],
+  "avenirs-portfolio-security": ["AVENIRS_PORTFOLIO_SECURITY_IMAGE_TAG"],
+  "avenirs-cofolio-client": ["AVENIRS_COFOLIO_CLIENT_IMAGE_TAG", "AVENIRS_COFOLIO_BACKOFFICE_CLIENT_IMAGE_TAG"],
+};
+
+// Sets KEY=tag in a dotenv file (with or without "export"), appended when absent.
+function setImageTags(filePath, pairs) {
+  let content = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : "";
+  for (const pair of pairs) {
+    const [repo, tag] = pair.split("=").map((part) => part.trim());
+    for (const key of IMAGE_TAG_VARS[repo] || []) {
+      const line = new RegExp(`^([ \\t]*(?:export[ \\t]+)?)${key}[ \\t]*=[^\\r\\n]*`, "m");
+      if (line.test(content)) {
+        content = content.replace(line, (_, prefix) => `${prefix}${key}=${tag}`);
+      } else {
+        content += `${content === "" || content.endsWith("\n") ? "" : "\n"}${key}=${tag}\n`;
+      }
+      console.log(`🐳 ${key}=${tag}`);
+    }
+  }
+  fs.writeFileSync(filePath, content);
+}
+
 try {
   const confPath = path.resolve(reqEnv("SRV_BASE_PATH"), process.env.CONF_DIR || "", reqEnv("CONF_FILE"));
   const pairs = reqEnv("RESOLVED_PAIRS").split(/\r?\n/).filter(Boolean);
@@ -41,6 +70,13 @@ try {
   if (missing.length > 0) throw new Error(`Key(s) not found in conf, nothing written: ${missing.join(", ")}`);
 
   fs.writeFileSync(confPath, content);
+
+  // Image tags: written once the conf file is valid, when the server pulls images.
+  if (process.env.IMAGE_TAGS_FILE) {
+    const imageTagsPath = path.resolve(reqEnv("SRV_BASE_PATH"), process.env.IMAGE_TAGS_FILE);
+    console.log(`🎯 Image tags file: ${imageTagsPath}`);
+    setImageTags(imageTagsPath, pairs);
+  }
 } catch (error) {
   console.error(`::error::${error.message}`);
   process.exit(1);

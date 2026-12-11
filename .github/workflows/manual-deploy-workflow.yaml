@@ -120,6 +120,7 @@ jobs:
           maven_version: ${{ vars.MAVEN_VERSION }}
           conf_path: ${{ vars.CONF_PATH }}
           conf_file: ${{ vars.CONF_FILE }}
+          image_tags_file: ${{ vars.IMAGE_TAGS_FILE }}
           resolved_pairs: ${{ needs.prepare.outputs.resolved_pairs }}
           healthcheck_cmd: ${{ vars.SRV_HEALTHCHECK_CMD }}
 
