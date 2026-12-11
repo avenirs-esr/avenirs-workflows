@@ -35,6 +35,14 @@ on:
         description: "Publier l'image (forcé à false sur une pull request)"
         type: boolean
         default: true
+      scan:
+        description: "Analyser l'image publiée avec Trivy (vulnérabilités HIGH et CRITICAL corrigeables)"
+        type: boolean
+        default: true
+      scan_exit_code:
+        description: "Code de sortie de Trivy si une vulnérabilité est trouvée : 0 = informatif, 1 = bloquant"
+        type: string
+        default: "0"
 
 jobs:
   image:
@@ -82,6 +90,7 @@ jobs:
             type=sha,prefix=sha-
 
       - name: 🐳 Build and publish
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: ${{ inputs.context }}
@@ -92,3 +101,17 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ steps.name.outputs.image }}
           cache-to: type=gha,mode=max,scope=${{ steps.name.outputs.image }}
+
+      # Analyse de l'image publiée (linux/amd64, l'architecture des serveurs), par son digest :
+      # c'est exactement l'image que les serveurs tirent. Pas sur une pull request (rien n'est publié).
+      - name: 🔎 Scan image (Trivy)
+        if: ${{ inputs.scan && inputs.push && github.event_name != 'pull_request' }}
+        uses: aquasecurity/trivy-action@0.36.0
+        env:
+          TRIVY_PLATFORM: linux/amd64
+        with:
+          image-ref: ${{ steps.name.outputs.image }}@${{ steps.build.outputs.digest }}
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: ${{ inputs.scan_exit_code }}
