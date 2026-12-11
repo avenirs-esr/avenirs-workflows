@@ -72,7 +72,8 @@ runs:
         IMAGE_TAGS_FILE: ${{ inputs.image_tags_file }}
       run: |
         # 1. Toolchain: check that every tool is available before changing the server config.
-        # The services are Docker images: only Docker and Node (npm run deploy) are needed.
+        # The services are Docker images, started with docker compose: Docker is needed, and Node
+        # only for update-conf.js below.
         command -v docker >/dev/null || { echo "::error::docker not found"; exit 46; }
         if [ -n "$JAVA_VERSION$MAVEN_VERSION" ]; then
           export SDKMAN_DIR="$HOME/.sdkman"
