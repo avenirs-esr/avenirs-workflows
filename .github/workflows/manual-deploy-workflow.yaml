@@ -28,8 +28,9 @@ on:
         required: true
       SRV_UPDATE_DEPLOYMENT_CMD:
         required: true
+      # Obsolète (Jasypt n'est plus utilisé) : ignoré, gardé pour les appelants qui le passent encore.
       JASYPT_ENCRYPTOR_PASSWORD:
-        required: true
+        required: false
       ROCKETCHAT_API_URL:
         required: true
       ROCKETCHAT_TOKEN:
@@ -115,11 +116,9 @@ jobs:
           srv_base_path: ${{ secrets.SRV_BASE_PATH }}
           srv_deploy_cmd: ${{ secrets.SRV_DEPLOY_CMD }}
           srv_update_deployment_cmd: ${{ secrets.SRV_UPDATE_DEPLOYMENT_CMD }}
-          jasypt_encryptor_password: ${{ secrets.JASYPT_ENCRYPTOR_PASSWORD }}
-          java_version: ${{ vars.JAVA_VERSION }}
-          maven_version: ${{ vars.MAVEN_VERSION }}
           conf_path: ${{ vars.CONF_PATH }}
           conf_file: ${{ vars.CONF_FILE }}
+          image_tags_file: ${{ vars.IMAGE_TAGS_FILE }}
           resolved_pairs: ${{ needs.prepare.outputs.resolved_pairs }}
           healthcheck_cmd: ${{ vars.SRV_HEALTHCHECK_CMD }}
 
