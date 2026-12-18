@@ -55,6 +55,37 @@ jobs:
           config_ref: ${{ vars.GH_CONFIG_REF }}
           config_path: ${{ secrets.GH_CONFIG_PATH }}
 
+      # The push also starts the "Docker image" workflow of the repository: the server must pull
+      # the image of this commit, not the previous one. sha-<commit> is published with develop.
+      - name: ⏳ Wait for the image of the commit
+        if: ${{ github.event_name == 'push' && inputs.tag_name == '' && inputs.env_name == '' }}
+        shell: bash
+        timeout-minutes: 25
+        env:
+          REPOSITORY: ${{ github.event.repository.name }}
+        run: |
+          case "$REPOSITORY" in
+            avenirs-cofolio-client) images="avenirs-cofolio-client avenirs-cofolio-backoffice-client" ;;
+            *) images="$REPOSITORY" ;;
+          esac
+          tag="sha-${GITHUB_SHA::7}"
+          for image in $images; do
+            name="${GITHUB_REPOSITORY_OWNER,,}/$image"
+            for attempt in $(seq 1 80); do
+              # Public images: anonymous token, renewed at each attempt (short-lived)
+              token="$(curl -sS --max-time 10 "https://ghcr.io/token?scope=repository:$name:pull" | jq -r '.token // empty' || true)"
+              code="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' \
+                -H "Authorization: Bearer $token" \
+                -H 'Accept: application/vnd.oci.image.index.v1+json' \
+                "https://ghcr.io/v2/$name/manifests/$tag" || true)"
+              [ "$code" = "200" ] && { echo "✅ $name:$tag published"; continue 2; }
+              echo "⏳ $name:$tag not published yet (HTTP $code, attempt $attempt)"
+              sleep 15
+            done
+            echo "::error::$name:$tag not published: see the \"Docker image\" workflow of this commit"
+            exit 1
+          done
+
   deploy:
     needs: select-server
     runs-on:
