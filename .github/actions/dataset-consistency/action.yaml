@@ -1,0 +1,38 @@
+name: "Consistency of the demo datasets"
+description: "Checks that the demo data of the api, back-office and security services name the same users"
+
+# To run on the checkout of one of the three services. The two others are read on their branch of
+# the same name if it exists, on develop otherwise: a change over several services is checked whole.
+runs:
+  using: "composite"
+  steps:
+    - name: Compare the datasets of api, back-office and security
+      shell: bash
+      env:
+        HEAD_REF: ${{ github.head_ref }}
+        OWNER: ${{ github.repository_owner }}
+        REPO: ${{ github.event.repository.name }}
+      run: |
+        set -euo pipefail
+        case "$REPO" in
+          avenirs-portfolio-api | avenirs-portfolio-back-office | avenirs-portfolio-security) ;;
+          *) exit 0 ;;
+        esac
+        others="$(mktemp -d)"
+        paths=()
+        for service in api back-office security; do
+          name="avenirs-portfolio-$service"
+          if [ "$name" = "$REPO" ]; then
+            paths+=("$GITHUB_WORKSPACE")
+            continue
+          fi
+          url="https://github.com/$OWNER/$name.git"
+          branch=develop
+          if [ -n "$HEAD_REF" ] && git ls-remote --exit-code --heads "$url" "refs/heads/$HEAD_REF" >/dev/null; then
+            branch="$HEAD_REF"
+          fi
+          echo "$name: $branch"
+          git clone -q --depth 1 --branch "$branch" "$url" "$others/$name"
+          paths+=("$others/$name")
+        done
+        python3 "$GITHUB_ACTION_PATH/check.py" "${paths[@]}"

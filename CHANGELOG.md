@@ -7,6 +7,10 @@ Ce fichier suit tous les changements notables apportés à ce dépôt, selon le 
 ## [Unreleased]
 
 ### ✨ Added
+- Nouvelle action `dataset-consistency`, appelée par `tests-and-code-coverage` : les jeux de données
+  de démo de l'api, du back-office et de security (`src/main/resources/dataset`) doivent contenir les
+  mêmes utilisateurs, avec les mêmes catégories. Les deux autres services sont lus sur leur branche
+  du même nom si elle existe, sinon sur `develop`. Un service sans jeu de données est ignoré.
 - Nouvelle action `inherit-parent-project-fields` et nouveau workflow réutilisable
   `sub-issue-inherit-parent-fields-workflow` : à la création d'une sub-issue, celle-ci hérite du
   `Status`, de la `Priority` et du `Sprint` de son issue parente dans le Project V2.
