@@ -7,6 +7,7 @@ Ce fichier suit tous les changements notables apportés à ce dépôt, selon le 
 ## [Unreleased]
 
 ### ✨ Added
+- `deploy-on-server` connaît `avenirs-portfolio-platform` (`AVENIRS_PORTFOLIO_PLATFORM_IMAGE_TAG`).
 - Nouvelle action `dataset-consistency`, appelée par `tests-and-code-coverage` : les jeux de données
   de démo de l'api, du back-office et de security (`src/main/resources/dataset`) doivent contenir les
   mêmes utilisateurs, avec les mêmes catégories. Les deux autres services sont lus sur leur branche
