@@ -17,6 +17,7 @@ function keysOf(repo, content) {
 const IMAGE_TAG_VARS = {
   "avenirs-portfolio-api": ["AVENIRS_PORTFOLIO_API_IMAGE_TAG"],
   "avenirs-portfolio-back-office": ["AVENIRS_PORTFOLIO_BACK_OFFICE_IMAGE_TAG"],
+  "avenirs-portfolio-platform": ["AVENIRS_PORTFOLIO_PLATFORM_IMAGE_TAG"],
   "avenirs-portfolio-interoperability": ["AVENIRS_PORTFOLIO_INTEROPERABILITY_IMAGE_TAG"],
   "avenirs-portfolio-statistics": ["AVENIRS_PORTFOLIO_STATISTICS_IMAGE_TAG"],
   "avenirs-portfolio-security": ["AVENIRS_PORTFOLIO_SECURITY_IMAGE_TAG"],
